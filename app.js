@@ -127,3 +127,13 @@ loadData();
 if (localStorage.getItem(URL_KEY)) startCamera();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// When a new version of the app takes over, reload once so the user never runs stale code.
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
+}
