@@ -56,3 +56,29 @@ test('russian format still wins over the generic fallback', () => {
 test('short noise is not accepted by the generic fallback', () => {
   assert.equal(extractPlate('A1B2'), null);
 });
+
+test('two-row plate with RUS and flag between the rows', () => {
+  assert.equal(extractPlate('C000\nRUS\nXX54'), 'С000ХХ54');
+});
+test('two-row plate with RUS after the rows', () => {
+  assert.equal(extractPlate('C 000\nXX 54\nRUS'), 'С000ХХ54');
+});
+test('motorcycle plate: 4 digits, 2 letters, region', () => {
+  assert.equal(extractPlate('1234 AB 54'), '1234АВ54');
+});
+test('motorcycle plate in two rows with RUS between', () => {
+  assert.equal(extractPlate('1234\nRUS\nAB54'), '1234АВ54');
+});
+test('motorcycle plate: digit 8 read in a letter position', () => {
+  assert.equal(extractPlate('1234A854'), '1234АВ54');
+});
+
+test('stray letter from the plate border is ignored (two rows)', () => {
+  assert.equal(extractPlate('CJ000\nXX54'), 'С000ХХ54');
+});
+test('stray letters around a one-row plate are ignored', () => {
+  assert.equal(extractPlate('I C888XH154 J'), 'С888ХН154');
+});
+test('a non-russian token with unusual letters is still returned as is', () => {
+  assert.equal(extractPlate('123 DFG 02'), '123DFG02');
+});

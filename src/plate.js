@@ -21,17 +21,22 @@ export function plateBody(p) {
 // OCR confuses look-alike characters; fix them by the position they occupy.
 const DIGIT_TO_LETTER = { 0: 'О', 8: 'В' };
 const LETTER_TO_DIGIT = { О: '0', В: '8' };
-const LETTER_POSITIONS = new Set([0, 4, 5]);
+// Russian plate shapes: car (А123ВС54) and motorcycle (1234АВ54); `letters` = positions holding a letter.
+const MOTO = new RegExp(`[0-9]{4}[${L}]{2}[0-9]{2,3}`);
+const SHAPES = [
+  { re: FULL, letters: new Set([0, 4, 5]) },
+  { re: MOTO, letters: new Set([4, 5]) },
+];
 
-function fixWindow(w) {
+function fixWindow(w, letters) {
   return [...w]
-    .map((ch, i) => (LETTER_POSITIONS.has(i) ? DIGIT_TO_LETTER[ch] ?? ch : LETTER_TO_DIGIT[ch] ?? ch))
+    .map((ch, i) => (letters.has(i) ? DIGIT_TO_LETTER[ch] ?? ch : LETTER_TO_DIGIT[ch] ?? ch))
     .join('');
 }
 
-function findFixed(line, re, length) {
+function findFixed(line, { re, letters }, length) {
   for (let i = 0; i + length <= line.length; i++) {
-    const fixed = fixWindow(line.slice(i, i + length));
+    const fixed = fixWindow(line.slice(i, i + length), letters);
     if (new RegExp(`^${re.source}$`).test(fixed)) return fixed;
   }
   return null;
@@ -44,22 +49,23 @@ function looksLikeAnyPlate(s) {
 }
 
 export function extractPlate(ocrText) {
-  const lines = String(ocrText ?? '').split(/\r?\n/).map(normalizePlate).filter(Boolean);
+  // The "RUS" caption between the rows of a two-row plate must not split the plate.
+  const lines = String(ocrText ?? '')
+    .split(/\r?\n/)
+    .map((l) => normalizePlate(l).replaceAll('RUS', ''))
+    .filter(Boolean);
   // A two-row plate is read as two lines; try them joined as well.
-  const sources = lines.length > 1 ? [...lines, lines.join('')] : lines;
-  for (const re of [FULL, BODY]) {
-    for (const s of sources) {
-      const m = s.match(re);
-      if (m) return m[0];
-    }
-  }
-  for (const s of sources) {
-    const fixed = findFixed(s, FULL, 9) ?? findFixed(s, FULL, 8);
-    if (fixed) return fixed;
-  }
-  for (const s of sources) {
-    const fixed = findFixed(s, BODY, 6);
-    if (fixed) return fixed;
-  }
-  return sources.find(looksLikeAnyPlate) ?? null;
+  const raw = lines.length > 1 ? [...lines, lines.join('')] : lines;
+  // Letters that never occur on a Russian plate (rim/border artifacts) are dropped in a second pass.
+  const notRussian = new RegExp(`[^0-9${L}]`, 'g');
+  const cleaned = raw.map((s) => s.replace(notRussian, '')).filter((s) => !raw.includes(s));
+  const sources = [...raw, ...cleaned];
+  const direct = (re, from = sources) => from.map((s) => s.match(re)?.[0]).find(Boolean);
+  const fixed = (shape) => sources.map((s) => findFixed(s, shape, 9) ?? findFixed(s, shape, 8)).find(Boolean);
+  // Cars are far more common than motorcycles, so car shapes (and their OCR fixes) go first.
+  const found =
+    direct(FULL) ?? direct(BODY, raw) ?? fixed(SHAPES[0]) ?? direct(MOTO) ?? fixed(SHAPES[1]) ??
+    raw.map((s) => findFixed(s, { re: BODY, letters: SHAPES[0].letters }, 6)).find(Boolean);
+  if (found) return found;
+  return raw.find(looksLikeAnyPlate) ?? null;
 }
