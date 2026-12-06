@@ -25,3 +25,5 @@ video { display:block; width:100%; height:auto; min-height:200px; }
 .units { padding-left:20px; }
 .units span { color:var(--mut); font-size:15px; }
 [hidden] { display:none !important; }
+#debug-crop{width:100%;background:#000;border-radius:8px}
+#debug summary{color:var(--mut);padding:8px 0}

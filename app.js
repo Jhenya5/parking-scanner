@@ -4,6 +4,7 @@ import { renderScreen } from './src/render.js';
 import { normalizePlate, extractPlate } from './src/plate.js';
 import { recognize, preload } from './src/ocr.js';
 import { toDataUrl } from './src/sheeturl.js';
+import { variants } from './src/image.js';
 
 const $ = (id) => document.getElementById(id);
 const URL_KEY = 'parking.url';
@@ -55,26 +56,20 @@ function captureFrame() {
   if (!v.videoWidth) return null;
   const sx = v.videoWidth * 0.1, sy = v.videoHeight * 0.375;
   const sw = v.videoWidth * 0.8, sh = v.videoHeight * 0.25;
-  const scale = Math.min(1, 900 / sw);
+  const scale = Math.min(2, 900 / sw);
   const c = document.createElement('canvas');
   c.width = Math.round(sw * scale);
   c.height = Math.round(sh * scale);
-  const ctx = c.getContext('2d');
-  ctx.drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
-  const img = ctx.getImageData(0, 0, c.width, c.height);
-  const d = img.data;
-  let lo = 255, hi = 0;
-  for (let i = 0; i < d.length; i += 4) {
-    const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-    d[i] = g; if (g < lo) lo = g; if (g > hi) hi = g;
-  }
-  const range = Math.max(1, hi - lo);
-  for (let i = 0; i < d.length; i += 4) {
-    const g = ((d[i] - lo) * 255) / range;
-    d[i] = d[i + 1] = d[i + 2] = g;
-  }
-  ctx.putImageData(img, 0, 0);
+  c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
   return c;
+}
+
+function showDebug(crop, lines) {
+  const box = $('debug-crop');
+  box.width = crop.width;
+  box.height = crop.height;
+  box.getContext('2d').drawImage(crop, 0, 0);
+  $('debug-text').textContent = lines.join(' || ');
 }
 
 function submit(plate) {
@@ -87,11 +82,18 @@ $('scan').addEventListener('click', async () => {
   if (!canvas) { say('Камера ещё не готова.'); return; }
   say('Распознаю...');
   showScreen(null);
+  const log = [];
   try {
-    const plate = extractPlate(await recognize(canvas));
-    if (!plate) { say('Номер не распознан. Попробуйте ещё раз или введите вручную.'); return; }
-    submit(plate);
-  } catch {
+    for (const v of variants(canvas)) {
+      const raw = await recognize(v.canvas);
+      log.push(`${v.name}: «${raw.trim().split(/\s*\n\s*/).join(' / ')}»`);
+      const plate = extractPlate(raw);
+      if (plate) { showDebug(canvas, log); submit(plate); return; }
+    }
+    showDebug(canvas, log);
+    say('Номер не распознан. Подойдите ближе, чтобы номер занимал всю рамку, и повторите, либо введите вручную.');
+  } catch (err) {
+    showDebug(canvas, [...log, `ошибка: ${err?.message ?? err}`]);
     say('Ошибка распознавания. Введите номер вручную.');
   }
 });
