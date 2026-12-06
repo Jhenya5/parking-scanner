@@ -65,3 +65,20 @@ export function variants(src) {
     { name: 'инверсия', canvas: render(base, (g) => 255 - g) },
   ];
 }
+
+// Maps the on-screen frame to pixels of the video, which is shown with object-fit: cover.
+export function cropRect(video, box, frame) {
+  const scale = Math.max(box.width / video.width, box.height / video.height);
+  const ox = (box.width - video.width * scale) / 2;
+  const oy = (box.height - video.height * scale) / 2;
+  const x = (frame.left - box.left - ox) / scale;
+  const y = (frame.top - box.top - oy) / scale;
+  const sx = Math.max(0, x);
+  const sy = Math.max(0, y);
+  return {
+    sx,
+    sy,
+    sw: Math.min(frame.width / scale, video.width - sx),
+    sh: Math.min(frame.height / scale, video.height - sy),
+  };
+}

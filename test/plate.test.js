@@ -40,3 +40,19 @@ test('extractPlate fixes letter O read in a digit position', () => {
 test('extractPlate still returns null for plain noise', () => {
   assert.equal(extractPlate('HELLO\n99'), null);
 });
+
+test('extractPlate joins a two-row plate', () => {
+  assert.equal(extractPlate('C000\nXX54'), 'С000ХХ54');
+});
+test('extractPlate accepts a kazakh-style plate (3 digits, 3 letters, region)', () => {
+  assert.equal(extractPlate('123 ABC 02'), '123АВС02');
+});
+test('extractPlate accepts a kyrgyz-style plate', () => {
+  assert.equal(extractPlate('01KG123ABC'), '01КG123АВС');
+});
+test('russian format still wins over the generic fallback', () => {
+  assert.equal(extractPlate('C888XH154'), 'С888ХН154');
+});
+test('short noise is not accepted by the generic fallback', () => {
+  assert.equal(extractPlate('A1B2'), null);
+});

@@ -4,11 +4,12 @@ import { renderScreen } from './src/render.js';
 import { normalizePlate, extractPlate } from './src/plate.js';
 import { recognize, preload } from './src/ocr.js';
 import { toDataUrl } from './src/sheeturl.js';
-import { variants } from './src/image.js';
+import { variants, cropRect } from './src/image.js';
 
 const $ = (id) => document.getElementById(id);
 const URL_KEY = 'parking.url';
 let flow = null;
+let twoRow = false;
 
 function show(section) {
   $('setup').hidden = section !== 'setup';
@@ -54,8 +55,11 @@ async function startCamera() {
 function captureFrame() {
   const v = $('video');
   if (!v.videoWidth) return null;
-  const sx = v.videoWidth * 0.1, sy = v.videoHeight * 0.375;
-  const sw = v.videoWidth * 0.8, sh = v.videoHeight * 0.25;
+  const { sx, sy, sw, sh } = cropRect(
+    { width: v.videoWidth, height: v.videoHeight },
+    v.getBoundingClientRect(),
+    document.querySelector('.frame').getBoundingClientRect(),
+  );
   const scale = Math.min(2, 900 / sw);
   const c = document.createElement('canvas');
   c.width = Math.round(sw * scale);
@@ -85,7 +89,7 @@ $('scan').addEventListener('click', async () => {
   const log = [];
   try {
     for (const v of variants(canvas)) {
-      const raw = await recognize(v.canvas);
+      const raw = await recognize(v.canvas, twoRow ? '6' : '7');
       log.push(`${v.name}: «${raw.trim().split(/\s*\n\s*/).join(' / ')}»`);
       const plate = extractPlate(raw);
       if (plate) { showDebug(canvas, log); submit(plate); return; }
@@ -139,3 +143,9 @@ if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
     location.reload();
   });
 }
+
+$('mode').addEventListener('click', () => {
+  twoRow = !twoRow;
+  document.querySelector('.cam').classList.toggle('two-row', twoRow);
+  $('mode').textContent = twoRow ? 'Номер в 2 строки: включено' : 'Номер в 2 строки: выключено';
+});

@@ -13,7 +13,7 @@ function getWorker() {
         gzip: true,
       });
       await w.setParameters({
-        tessedit_char_whitelist: 'ABEKMHOPCTYX0123456789',
+        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
         tessedit_pageseg_mode: '7',
       });
       return w;
@@ -23,8 +23,9 @@ function getWorker() {
   return workerPromise;
 }
 
-export async function recognize(canvas) {
+export async function recognize(canvas, psm = '7') {
   const w = await getWorker();
+  await w.setParameters({ tessedit_pageseg_mode: psm });
   const { data } = await w.recognize(canvas);
   return data.text;
 }

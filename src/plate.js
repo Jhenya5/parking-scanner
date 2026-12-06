@@ -37,21 +37,29 @@ function findFixed(line, re, length) {
   return null;
 }
 
+// Non-russian plates (kazakh, kyrgyz, ...): any 7-10 char token with enough digits and letters.
+function looksLikeAnyPlate(s) {
+  const digits = (s.match(/[0-9]/g) ?? []).length;
+  return s.length >= 7 && s.length <= 10 && digits >= 3 && s.length - digits >= 2;
+}
+
 export function extractPlate(ocrText) {
-  const lines = String(ocrText ?? '').split(/\r?\n/).map(normalizePlate);
+  const lines = String(ocrText ?? '').split(/\r?\n/).map(normalizePlate).filter(Boolean);
+  // A two-row plate is read as two lines; try them joined as well.
+  const sources = lines.length > 1 ? [...lines, lines.join('')] : lines;
   for (const re of [FULL, BODY]) {
-    for (const line of lines) {
-      const m = line.match(re);
+    for (const s of sources) {
+      const m = s.match(re);
       if (m) return m[0];
     }
   }
-  for (const line of lines) {
-    const fixed = findFixed(line, FULL, 9) ?? findFixed(line, FULL, 8);
+  for (const s of sources) {
+    const fixed = findFixed(s, FULL, 9) ?? findFixed(s, FULL, 8);
     if (fixed) return fixed;
   }
-  for (const line of lines) {
-    const fixed = findFixed(line, BODY, 6);
+  for (const s of sources) {
+    const fixed = findFixed(s, BODY, 6);
     if (fixed) return fixed;
   }
-  return null;
+  return sources.find(looksLikeAnyPlate) ?? null;
 }
