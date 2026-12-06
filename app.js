@@ -3,6 +3,7 @@ import { createFlow } from './src/flow.js';
 import { renderScreen } from './src/render.js';
 import { normalizePlate, extractPlate } from './src/plate.js';
 import { recognize, preload } from './src/ocr.js';
+import { toDataUrl } from './src/sheeturl.js';
 
 const $ = (id) => document.getElementById(id);
 const URL_KEY = 'parking.url';
@@ -21,7 +22,7 @@ function showScreen(screen) {
 }
 
 async function loadData() {
-  const url = localStorage.getItem(URL_KEY);
+  const url = toDataUrl(localStorage.getItem(URL_KEY));
   if (!url) { show('setup'); return; }
   show('scanner');
   $('status').textContent = 'Загружаю данные...';
@@ -32,7 +33,7 @@ async function loadData() {
     $('status').textContent = `Данные обновлены: ${when}${fromCache ? ' (из кэша, нет связи)' : ''}. Записей: ${entries.length}`;
   } catch {
     flow = null;
-    $('status').textContent = 'Нет данных: нет связи и нет сохранённой копии. Подключитесь к сети и перезагрузите страницу.';
+    $('status').textContent = 'Не удалось загрузить таблицу. Проверьте интернет и ссылку (таблица должна быть открыта «всем, у кого есть ссылка») и нажмите «Сменить ссылку на данные».';
   }
 }
 
@@ -109,7 +110,7 @@ $('result').addEventListener('click', (e) => {
 });
 
 $('url-save').addEventListener('click', () => {
-  const url = $('url-input').value.trim();
+  const url = toDataUrl($('url-input').value);
   if (!url.startsWith('https://')) return;
   localStorage.setItem(URL_KEY, url);
   localStorage.removeItem('parking.cache');
