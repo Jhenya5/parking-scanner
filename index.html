@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111418">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<title>Парковка</title>
+</head>
+<body>
+<main>
+  <section id="setup" hidden>
+    <h1>Ссылка на данные</h1>
+    <p>Вставьте ссылку на таблицу, которую дал совет дома. Она сохранится только на этом телефоне.</p>
+    <input id="url-input" type="url" placeholder="https://docs.google.com/..." autocomplete="off">
+    <button id="url-save" class="btn">Сохранить</button>
+  </section>
+
+  <section id="scanner" hidden>
+    <div class="cam">
+      <video id="video" playsinline muted autoplay></video>
+      <div class="frame"></div>
+    </div>
+    <button id="scan" class="btn big">Сканировать</button>
+    <form id="manual">
+      <input id="manual-input" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="или введите номер: Е777КХ154">
+      <button class="btn" type="submit">Найти</button>
+    </form>
+    <p id="message" class="hint" role="status"></p>
+    <div id="result" aria-live="polite"></div>
+    <p id="status" class="hint"></p>
+    <button id="change-url" class="link">Сменить ссылку на данные</button>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
