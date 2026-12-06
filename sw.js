@@ -1,10 +1,10 @@
-const CACHE = 'parking-shell-v6';
+const CACHE = 'parking-shell-v7';
 const SHELL = [
-  './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
+  './', 'index.html', 'styles.css', 'app.js', 'app.webmanifest',
   'src/plate.js', 'src/data.js', 'src/match.js', 'src/store.js', 'src/sheeturl.js', 'src/flow.js', 'src/render.js', 'src/ocr.js', 'src/image.js',
   'vendor/tesseract.esm.min.js', 'vendor/worker.min.js',
   'vendor/tesseract-core-lstm.wasm.js', 'vendor/tesseract-core-simd-lstm.wasm.js', 'vendor/eng.traineddata.gz',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
+  'icons/app-192.png', 'icons/app-512.png', 'icons/app-maskable-512.png', 'icons/app-apple-180.png',
 ];
 
 self.addEventListener('install', (e) => {
@@ -21,14 +21,16 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  // Stale-while-revalidate: instant/offline from cache, refreshed in the background.
+  // The page, manifest and icons are fetched fresh when online (so install and icon changes
+  // are never stale); everything else is stale-while-revalidate. Cache is the offline fallback.
+  const freshFirst = e.request.mode === 'navigate' || /[.]webmanifest$|[/]icons[/]/.test(url.pathname);
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const hit = await cache.match(e.request, { ignoreSearch: true });
-      const net = fetch(e.request)
+      const net = fetch(e.request, freshFirst ? { cache: 'no-cache' } : undefined)
         .then((res) => { if (res.ok) cache.put(e.request, res.clone()); return res; })
         .catch(() => hit);
-      return hit || net;
+      return freshFirst ? net : hit || net;
     }),
   );
 });
