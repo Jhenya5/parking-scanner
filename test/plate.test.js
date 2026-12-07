@@ -82,3 +82,14 @@ test('stray letters around a one-row plate are ignored', () => {
 test('a non-russian token with unusual letters is still returned as is', () => {
   assert.equal(extractPlate('123 DFG 02'), '123DFG02');
 });
+
+test('armenian plate: 2 digits, 2 letters, 3 digits', () => {
+  assert.equal(extractPlate('34 AB 567'), '34АВ567');
+});
+test('armenian plate: the AM country code is not part of the number', () => {
+  assert.equal(extractPlate('AM 34 AB 567'), '34АВ567');
+  assert.equal(extractPlate('AM\n34 LS 567'), '34LS567');
+});
+test('armenian plate is not "fixed" into a russian one', () => {
+  assert.equal(extractPlate('10 OB 080'), '10ОВ080');
+});
