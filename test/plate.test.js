@@ -93,3 +93,9 @@ test('armenian plate: the AM country code is not part of the number', () => {
 test('armenian plate is not "fixed" into a russian one', () => {
   assert.equal(extractPlate('10 OB 080'), '10ОВ080');
 });
+
+test('two-row armenian plate: leftovers of AM before the bottom row are dropped', () => {
+  assert.equal(extractPlate('36BN\nM808'), '36ВN808');
+  assert.equal(extractPlate('36BN\nAM808'), '36ВN808');
+  assert.equal(extractPlate('36BN\n808'), '36ВN808');
+});
