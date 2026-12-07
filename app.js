@@ -11,6 +11,7 @@ const $ = (id) => document.getElementById(id);
 const URL_KEY = 'parking.url';
 let flow = null;
 let data = [];
+let flats = [];
 let twoRow = false;
 
 function show(section) {
@@ -32,9 +33,10 @@ async function loadData() {
   show('scanner');
   $('status').textContent = 'Загружаю данные...';
   try {
-    const { entries, updatedAt, fromCache } = await loadEntries({ url, storage: localStorage });
+    const { entries, apartments, updatedAt, fromCache } = await loadEntries({ url, storage: localStorage });
     flow = createFlow(entries);
     data = entries;
+    flats = apartments;
     const when = new Date(updatedAt).toLocaleString('ru-RU');
     $('status').textContent = `Данные обновлены: ${when}${fromCache ? ' (из кэша, нет связи)' : ''}. Записей: ${entries.length}`;
   } catch {
@@ -156,7 +158,7 @@ $('mode').addEventListener('click', () => {
 
 $('open-problems').addEventListener('click', () => {
   $('problems-status').textContent = $('status').textContent;
-  $('problems-list').innerHTML = flow ? renderProblems(findProblems(data)) : '';
+  $('problems-list').innerHTML = flow ? renderProblems(findProblems(data, flats)) : '';
   show('problems');
   window.scrollTo(0, 0);
 });

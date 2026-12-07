@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseCsv, buildEntries, phoneToTel } from '../src/data.js';
+import { parseCsv, buildEntries, buildApartments, phoneToTel } from '../src/data.js';
 
 const rows = parseCsv(readFileSync(new URL('./fixtures/sample.csv', import.meta.url), 'utf8'));
 const entries = buildEntries(rows);
@@ -37,4 +37,12 @@ test('invalid plate format kept as-is, normalized', () => {
 
 test('phoneToTel builds tel link', () => {
   assert.equal(phoneToTel('79990000001'), 'tel:+79990000001');
+});
+
+test('buildApartments collects unique phones per apartment, also from rows without a car', () => {
+  const list = buildApartments(rows);
+  const ten = list.find((a) => a.apartment === '10');
+  assert.deepEqual(ten.phones, ['79990000001', '79990000002']);
+  assert.deepEqual(ten.entrances, ['1']);
+  assert.deepEqual(list.find((a) => a.apartment === '41').phones, ['79990000004']);
 });

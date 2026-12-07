@@ -57,3 +57,19 @@ export function buildEntries(rows) {
 export function phoneToTel(phone) {
   return `tel:+${phone}`;
 }
+
+// Phones per apartment, taken from every row (also rows without a car).
+export function buildApartments(rows) {
+  const map = new Map();
+  for (const r of rows) {
+    const apartment = r['Номер квартиры'] ?? '';
+    if (!apartment) continue;
+    let a = map.get(apartment);
+    if (!a) { a = { apartment, entrances: [], phones: [] }; map.set(apartment, a); }
+    const entrance = r['Номер подъезда'] ?? '';
+    if (entrance && !a.entrances.includes(entrance)) a.entrances.push(entrance);
+    const phone = normalizePhone(r['Номер Вашего телефона для шлагбаума']);
+    if (phone && !a.phones.includes(phone)) a.phones.push(phone);
+  }
+  return [...map.values()];
+}

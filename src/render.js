@@ -28,9 +28,11 @@ export function renderScreen(screen) {
 
 const apartments = (entry) => [...new Set(entry.units.map((u) => u.apartment).filter(Boolean))];
 
+const phoneLink = (p) => `<a class="phone" href="${phoneToTel(p)}">+${esc(p)}</a>`;
+
 const car = (entry) => {
   const apts = apartments(entry);
-  const phones = entry.phones.map((p) => `<a class="phone" href="${phoneToTel(p)}">+${esc(p)}</a>`).join('');
+  const phones = entry.phones.map(phoneLink).join('');
   return `<li><b>${esc(entry.plate)}</b> <span>${apts.length ? `кв. ${esc(apts.join(', '))}` : 'квартира не указана'}</span><div>${phones || 'телефона нет'}</div></li>`;
 };
 
@@ -38,6 +40,11 @@ const cars = (list) => `<ul class="cars">${list.map(car).join('')}</ul>`;
 
 const byApartment = (groups) =>
   groups.map((g) => `<h3>Квартира ${esc(g.apartment)}: машин ${g.cars.length}</h3>${cars(g.cars)}`).join('');
+
+const crowded = (list) =>
+  list
+    .map((a) => `<h3>Квартира ${esc(a.apartment)} (подъезд ${esc(a.entrances.join(', '))}): телефонов ${a.phones.length}</h3><div>${a.phones.map(phoneLink).join('')}</div><p class="hint">Машины: ${a.cars.length ? esc(a.cars.map((c) => c.plate).join(', ')) : 'нет'}</p>`)
+    .join('');
 
 export function renderProblems(p) {
   const section = (title, items, body) =>
@@ -48,5 +55,6 @@ export function renderProblems(p) {
     section('Машины без номера квартиры', p.noApartment, cars),
     section('Нестандартный формат номера', p.badFormat, cars),
     section('Квартиры с 3 и более машинами', p.manyCars, byApartment),
+    section('Квартиры с 5 и более телефонами', p.manyPhones, crowded),
   ].join('');
 }

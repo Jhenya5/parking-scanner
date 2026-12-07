@@ -1,4 +1,4 @@
-import { parseCsv, buildEntries } from './data.js';
+import { parseCsv, buildEntries, buildApartments } from './data.js';
 
 const CACHE_KEY = 'parking.cache';
 const REQUIRED_HEADER = 'Номер машины';
@@ -20,12 +20,13 @@ export async function loadEntries({ url, fetchFn = fetch, storage, now = Date.no
     const rows = parseCsv(text);
     if (rows.length === 0 || !(REQUIRED_HEADER in rows[0])) throw new Error('NOT_CSV');
     const entries = buildEntries(rows);
+    const apartments = buildApartments(rows);
     const updatedAt = now();
-    storage.setItem(CACHE_KEY, JSON.stringify({ entries, updatedAt }));
-    return { entries, updatedAt, fromCache: false };
+    storage.setItem(CACHE_KEY, JSON.stringify({ entries, apartments, updatedAt }));
+    return { entries, apartments, updatedAt, fromCache: false };
   } catch {
     const cached = readCache(storage);
-    if (cached) return { entries: cached.entries, updatedAt: cached.updatedAt, fromCache: true };
+    if (cached) return { entries: cached.entries, apartments: cached.apartments ?? [], updatedAt: cached.updatedAt, fromCache: true };
     throw new Error('NO_DATA');
   }
 }

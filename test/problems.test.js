@@ -46,3 +46,19 @@ test('renderProblems shows full phones as call links, counts and escapes', () =>
   assert.match(html, /<b>&lt;b&gt;<\/b>/);
   assert.doesNotMatch(html, /<b><b>/);
 });
+
+const flat = (apartment, n) => ({ apartment, entrances: ['1'], phones: Array.from({ length: n }, (_, i) => `7999000000${i}`) });
+
+test('apartments with 5 or more phones, biggest first, including those without cars', () => {
+  const p = findProblems([e('А111АА54', ['3'])], [flat('2', 4), flat('3', 5), flat('9', 7)]);
+  assert.deepEqual(p.manyPhones.map((x) => [x.apartment, x.phones.length]), [['9', 7], ['3', 5]]);
+  assert.deepEqual(p.manyPhones[0].cars, []);
+  assert.deepEqual(p.manyPhones[1].cars.map((c) => c.plate), ['А111АА54']);
+});
+
+test('renderProblems lists every phone of a crowded apartment with its cars', () => {
+  const html = renderProblems(findProblems([e('А111АА54', ['3'])], [flat('3', 5)]));
+  assert.match(html, /5 и более телефонами \(1\)/);
+  assert.equal(html.match(/href="tel:\+7999000000[0-4]"/g).length, 5);
+  assert.match(html, /А111АА54/);
+});

@@ -42,3 +42,11 @@ test('HTML response is an error and does not overwrite cache', async () => {
   assert.equal(r.fromCache, true);
   assert.equal(r.updatedAt, 1000);
 });
+
+test('apartments are returned and kept in the cache', async () => {
+  const storage = memStorage();
+  const a = await loadEntries({ url: 'u', fetchFn: okFetch(CSV), storage, now: () => 1 });
+  const b = await loadEntries({ url: 'u', fetchFn: failFetch, storage, now: () => 2 });
+  assert.equal(a.apartments[0].apartment, '10');
+  assert.deepEqual(b.apartments, a.apartments);
+});
