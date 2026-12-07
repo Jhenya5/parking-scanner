@@ -1,6 +1,7 @@
 import { loadEntries } from './src/store.js';
 import { createFlow } from './src/flow.js';
-import { renderScreen } from './src/render.js';
+import { renderScreen, renderProblems } from './src/render.js';
+import { findProblems } from './src/problems.js';
 import { normalizePlate, extractPlate } from './src/plate.js';
 import { recognize, preload } from './src/ocr.js';
 import { toDataUrl } from './src/sheeturl.js';
@@ -9,11 +10,13 @@ import { variants, cropRect } from './src/image.js';
 const $ = (id) => document.getElementById(id);
 const URL_KEY = 'parking.url';
 let flow = null;
+let data = [];
 let twoRow = false;
 
 function show(section) {
   $('setup').hidden = section !== 'setup';
   $('scanner').hidden = section !== 'scanner';
+  $('problems').hidden = section !== 'problems';
 }
 
 function say(text) { $('message').textContent = text; }
@@ -31,6 +34,7 @@ async function loadData() {
   try {
     const { entries, updatedAt, fromCache } = await loadEntries({ url, storage: localStorage });
     flow = createFlow(entries);
+    data = entries;
     const when = new Date(updatedAt).toLocaleString('ru-RU');
     $('status').textContent = `Данные обновлены: ${when}${fromCache ? ' (из кэша, нет связи)' : ''}. Записей: ${entries.length}`;
   } catch {
@@ -149,3 +153,12 @@ $('mode').addEventListener('click', () => {
   document.querySelector('.cam').classList.toggle('two-row', twoRow);
   $('mode').textContent = twoRow ? 'Номер в 2 строки: включено' : 'Номер в 2 строки: выключено';
 });
+
+$('open-problems').addEventListener('click', () => {
+  $('problems-status').textContent = $('status').textContent;
+  $('problems-list').innerHTML = flow ? renderProblems(findProblems(data)) : '';
+  show('problems');
+  window.scrollTo(0, 0);
+});
+
+$('close-problems').addEventListener('click', () => show('scanner'));

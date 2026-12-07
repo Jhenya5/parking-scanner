@@ -32,8 +32,16 @@
     <p id="message" class="hint" role="status"></p>
     <div id="result" aria-live="polite"></div>
     <details id="debug"><summary>Что увидела камера</summary><canvas id="debug-crop"></canvas><p id="debug-text" class="hint"></p></details>
+    <button id="open-problems" class="btn" type="button">Проблемные машины</button>
     <p id="status" class="hint"></p>
     <button id="change-url" class="link">Сменить ссылку на данные</button>
+  </section>
+
+  <section id="problems" hidden>
+    <button id="close-problems" class="btn" type="button">← Назад к сканеру</button>
+    <h1>Проблемные машины</h1>
+    <p id="problems-status" class="hint"></p>
+    <div id="problems-list"></div>
   </section>
 </main>
 <script type="module" src="app.js"></script>

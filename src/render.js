@@ -25,3 +25,28 @@ export function renderScreen(screen) {
   }
   return `<section class="result red"><h2>Нет в таблице</h2><p class="plate">${esc(screen.recognized)}</p><p class="hint">Незарегистрированная машина. Можно сканировать ещё раз или ввести номер вручную.</p></section>`;
 }
+
+const apartments = (entry) => [...new Set(entry.units.map((u) => u.apartment).filter(Boolean))];
+
+const car = (entry) => {
+  const apts = apartments(entry);
+  const phones = entry.phones.map((p) => `<a class="phone" href="${phoneToTel(p)}">+${esc(p)}</a>`).join('');
+  return `<li><b>${esc(entry.plate)}</b> <span>${apts.length ? `кв. ${esc(apts.join(', '))}` : 'квартира не указана'}</span><div>${phones || 'телефона нет'}</div></li>`;
+};
+
+const cars = (list) => `<ul class="cars">${list.map(car).join('')}</ul>`;
+
+const byApartment = (groups) =>
+  groups.map((g) => `<h3>Квартира ${esc(g.apartment)}: машин ${g.cars.length}</h3>${cars(g.cars)}`).join('');
+
+export function renderProblems(p) {
+  const section = (title, items, body) =>
+    `<details class="problem"><summary>${title} (${items.length})</summary>${items.length ? body(items) : '<p class="hint">Нет</p>'}</details>`;
+  return [
+    section('Одна машина в нескольких квартирах', p.multiApartment, cars),
+    section('Похожие номера в одной квартире, возможна опечатка', p.similar, byApartment),
+    section('Машины без номера квартиры', p.noApartment, cars),
+    section('Нестандартный формат номера', p.badFormat, cars),
+    section('Квартиры с 3 и более машинами', p.manyCars, byApartment),
+  ].join('');
+}
