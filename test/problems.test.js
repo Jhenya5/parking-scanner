@@ -62,3 +62,8 @@ test('renderProblems lists every phone of a crowded apartment with its cars', ()
   assert.equal(html.match(/href="tel:\+7999000000[0-4]"/g).length, 5);
   assert.match(html, /А111АА54/);
 });
+
+test('each apartment is a separate card', () => {
+  const html = renderProblems(findProblems([e('А111АА54', ['7']), e('А111АА154', ['7']), e('К222КК54', ['8']), e('К222КК154', ['8'])]));
+  assert.equal(html.match(/<div class="group">/g).length, 2);
+});

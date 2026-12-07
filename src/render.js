@@ -39,11 +39,11 @@ const car = (entry) => {
 const cars = (list) => `<ul class="cars">${list.map(car).join('')}</ul>`;
 
 const byApartment = (groups) =>
-  groups.map((g) => `<h3>Квартира ${esc(g.apartment)}: машин ${g.cars.length}</h3>${cars(g.cars)}`).join('');
+  groups.map((g) => `<div class="group"><h3>Квартира ${esc(g.apartment)}: машин ${g.cars.length}</h3>${cars(g.cars)}</div>`).join('');
 
 const crowded = (list) =>
   list
-    .map((a) => `<h3>Квартира ${esc(a.apartment)} (подъезд ${esc(a.entrances.join(', '))}): телефонов ${a.phones.length}</h3><div>${a.phones.map(phoneLink).join('')}</div><p class="hint">Машины: ${a.cars.length ? esc(a.cars.map((c) => c.plate).join(', ')) : 'нет'}</p>`)
+    .map((a) => `<div class="group"><h3>Квартира ${esc(a.apartment)} (подъезд ${esc(a.entrances.join(', '))}): телефонов ${a.phones.length}</h3><div>${a.phones.map(phoneLink).join('')}</div><p class="hint">Машины: ${a.cars.length ? esc(a.cars.map((c) => c.plate).join(', ')) : 'нет'}</p></div>`)
     .join('');
 
 export function renderProblems(p) {
