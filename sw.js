@@ -1,4 +1,4 @@
-const CACHE = 'parking-shell-v16';
+const CACHE = 'parking-shell-v17';
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'app.webmanifest',
   'src/plate.js', 'src/data.js', 'src/match.js', 'src/store.js', 'src/api.js', 'src/endpoint.js', 'src/sheeturl.js', 'src/flow.js', 'src/render.js', 'src/problems.js', 'src/ocr.js', 'src/image.js',

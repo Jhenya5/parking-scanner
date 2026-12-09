@@ -5,4 +5,4 @@ export const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw5ZIEZR7THFTK2
 
 // Switch to true once COUNCIL_CODE is set in the script properties and shared with the council.
 // While false, the council app keeps reading the shared sheet link as before.
-export const COUNCIL_VIA_SERVICE = false;
+export const COUNCIL_VIA_SERVICE = true;
