@@ -1,0 +1,9 @@
+label { display:block; margin-top:14px; color:var(--mut); font-size:15px; }
+textarea { width:100%; padding:14px; font:inherit; border-radius:10px; border:1px solid #3a4452; background:#1a1f26; color:var(--fg); margin:6px 0; }
+.error { color:#ff8a7a; }
+.ok { color:#6fdc9a; font-weight:600; }
+.flag { color:#e8c25a; font-size:15px; }
+.findings li { margin:8px 0; }
+#report ul { padding-left:20px; }
+#fix { border:1px solid #3a4452; border-radius:12px; padding:0 12px; margin:14px 0; }
+#fix summary { padding:14px 0; font-weight:600; }

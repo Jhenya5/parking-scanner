@@ -1,4 +1,4 @@
-const CACHE = 'parking-shell-v13';
+const CACHE = 'parking-shell-v14';
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'app.webmanifest',
   'src/plate.js', 'src/data.js', 'src/match.js', 'src/store.js', 'src/sheeturl.js', 'src/flow.js', 'src/render.js', 'src/problems.js', 'src/ocr.js', 'src/image.js',
@@ -21,6 +21,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.includes('/resident/')) return; // the residents' page is not part of the council app
   // The page, manifest and icons are fetched fresh when online (so install and icon changes
   // are never stale); everything else is stale-while-revalidate. Cache is the offline fallback.
   const freshFirst = e.request.mode === 'navigate' || /[.]webmanifest$|[/]icons[/]/.test(url.pathname);

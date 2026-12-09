@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111418">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="resident.css">
+<title>Проверка данных по шлагбауму</title>
+</head>
+<body>
+<main>
+  <section id="login">
+    <h1>Проверьте свои данные</h1>
+    <p>Введите номер квартиры и любой телефон, который вы указывали в анкете для шлагбаума. Мы покажем только записи вашей квартиры, найдём дубли, опечатки и лишние номера.</p>
+    <form id="login-form">
+      <label for="apartment">Номер квартиры</label>
+      <input id="apartment" inputmode="numeric" autocomplete="off" required>
+      <label for="phone">Телефон из анкеты</label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="+7 999 000-00-00" required>
+      <button class="btn big" type="submit">Проверить</button>
+    </form>
+    <p id="login-message" class="hint error" role="alert"></p>
+  </section>
+
+  <section id="report" hidden>
+    <div id="report-body"></div>
+    <details id="fix">
+      <summary>Сообщить об ошибке или что исправить</summary>
+      <form id="fix-form">
+        <label for="fix-message">Что нужно исправить или удалить</label>
+        <textarea id="fix-message" rows="4" maxlength="500" required placeholder="Например: удалить телефон +7 999 000-00-01, машину продал"></textarea>
+        <label for="fix-contact">Как с вами связаться (по желанию)</label>
+        <input id="fix-contact" maxlength="100" autocomplete="off" placeholder="Имя или другой телефон">
+        <button class="btn" type="submit">Отправить совету дома</button>
+      </form>
+      <p id="fix-message-out" class="hint" role="status"></p>
+    </details>
+    <button id="logout" class="link" type="button">Проверить другую квартиру</button>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
