@@ -26,3 +26,7 @@ test('every error code has a clear russian message', () => {
   assert.match(errorMessage('NOT_VERIFIED'), /телефон/);
   assert.match(errorMessage('TOO_MANY_ATTEMPTS'), /час/);
 });
+
+test('the wrong-credentials message asks for the last 4 digits, not the whole phone', () => {
+  assert.match(errorMessage('NOT_VERIFIED'), /4 цифры/);
+});

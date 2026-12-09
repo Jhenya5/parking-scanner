@@ -4,8 +4,8 @@
 
 var DATA_SHEET_GID = 1029792478;          // the form-answers tab with the gate-phone survey
 var REQUESTS_SHEET_NAME = 'Заявки';       // corrections sent by residents are collected here
-var MAX_FAILURES = 5;                     // wrong attempts per apartment before it is locked
-var LOCK_SECONDS = 3600;                  // how long a failure counter lives (one hour)
+var MAX_FAILURES = 5;                     // wrong attempts per apartment before it is locked (only 4 digits are asked, so guessing must stay slow)
+var LOCK_SECONDS = 21600;                 // how long a failure counter lives (6 hours, the CacheService maximum)
 var MAX_MESSAGE_LENGTH = 500;
 var MAX_CONTACT_LENGTH = 100;
 var MIN_COUNCIL_CODE_LENGTH = 8;         // shorter codes are refused: they could be guessed
@@ -90,6 +90,6 @@ function doPost(e) {
   if (!message || message.length > MAX_MESSAGE_LENGTH || contact.length > MAX_CONTACT_LENGTH) {
     return json({ ok: false, error: 'BAD_REQUEST' });
   }
-  saveRequest(apartment, normalizePhone(req.phone), message, contact);
+  saveRequest(apartment, findVerifiedPhone(rows, apartment, req.phone), message, contact);
   return json({ ok: true, saved: true });
 }

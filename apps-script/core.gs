@@ -76,11 +76,23 @@ function rowsFromValues(values) {
   return rows;
 }
 
-function verifyResident(rows, apartment, phone) {
+// The phone on file that the resident proved: either the whole number or its last 4 digits.
+// Returns the full phone (11 digits) or '' when the apartment/phone pair does not match.
+function findVerifiedPhone(rows, apartment, phone) {
   var apt = normalizeApartment(apartment);
-  var p = normalizePhone(phone);
-  if (!apt || !p) return false;
-  return rows.some(function (r) { return r.apartment === apt && r.phone === p; });
+  if (!apt) return '';
+  var digits = String(phone == null ? '' : phone).replace(/[^0-9]/g, '');
+  var full = normalizePhone(phone);
+  var match = rows.filter(function (r) {
+    if (r.apartment !== apt || !r.phone) return false;
+    if (digits.length === 4) return r.phone.slice(-4) === digits;
+    return full !== '' && r.phone === full;
+  })[0];
+  return match ? match.phone : '';
+}
+
+function verifyResident(rows, apartment, phone) {
+  return findVerifiedPhone(rows, apartment, phone) !== '';
 }
 
 function countBy(list) {

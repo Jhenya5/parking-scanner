@@ -123,3 +123,16 @@ test('a too short configured code is treated as not configured (brute force prot
   const { call } = setup({ councilCode: '1234' });
   assert.deepEqual(call({ action: 'council', code: '1234' }), { ok: false, error: 'NOT_CONFIGURED' });
 });
+
+test('4 digits are enough for a check and for a correction request', () => {
+  const { call, appended } = setup({ requestsSheetExists: true });
+  assert.equal(call({ action: 'check', apartment: '10', phone: '0002' }).ok, true);
+  assert.deepEqual(call({ action: 'report', apartment: '10', phone: '0001', message: 'Удалить телефон' }), { ok: true, saved: true });
+  assert.equal(appended.at(-1)[2], '79990000001');
+});
+
+test('guessing 4 digits is slowed down: 5 failures lock the apartment for 6 hours', () => {
+  const { g } = setup();
+  assert.equal(g.MAX_FAILURES, 5);
+  assert.equal(g.LOCK_SECONDS, 21600);
+});

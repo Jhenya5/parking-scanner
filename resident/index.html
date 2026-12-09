@@ -13,12 +13,12 @@
 <main>
   <section id="login">
     <h1>Проверьте свои данные</h1>
-    <p>Введите номер квартиры и любой телефон, который вы указывали в анкете для шлагбаума. Мы покажем только записи вашей квартиры, найдём дубли, опечатки и лишние номера.</p>
+    <p>Введите номер квартиры и последние 4 цифры любого телефона, который вы указывали в анкете для шлагбаума. Мы покажем только записи вашей квартиры, найдём дубли, опечатки и лишние номера.</p>
     <form id="login-form">
       <label for="apartment">Номер квартиры</label>
       <input id="apartment" inputmode="numeric" autocomplete="off" required>
-      <label for="phone">Телефон из анкеты</label>
-      <input id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="+7 999 000-00-00" required>
+      <label for="phone">Последние 4 цифры телефона из анкеты</label>
+      <input id="phone" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="1234" required>
       <button class="btn big" type="submit">Проверить</button>
     </form>
     <p id="login-message" class="hint error" role="alert"></p>

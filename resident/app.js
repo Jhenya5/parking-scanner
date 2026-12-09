@@ -14,6 +14,10 @@ $('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const apartment = $('apartment').value.trim();
   const phone = $('phone').value.trim();
+  if (!/^[0-9]{4}$/.test(phone)) {
+    $('login-message').textContent = 'Введите ровно 4 последние цифры телефона из анкеты.';
+    return;
+  }
   $('login-message').textContent = 'Проверяю...';
   const res = await callApi(ENDPOINT, { action: 'check', apartment, phone });
   if (!res.ok) {

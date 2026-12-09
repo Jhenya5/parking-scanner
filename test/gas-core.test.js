@@ -113,3 +113,17 @@ test('recordsFromValues returns only the five working columns with original head
     'Номер машины': 'К777КХ154',
   }]);
 });
+
+test('verifyResident accepts the last 4 digits of any phone of the apartment', () => {
+  assert.equal(g.verifyResident(rows, '10', '0002'), true);
+  assert.equal(g.verifyResident(rows, '10', ' 00 05 '), true);
+  assert.equal(g.verifyResident(rows, '010', '0001'), true);
+});
+
+test('verifyResident with 4 digits rejects other apartments, wrong digits and wrong lengths', () => {
+  assert.equal(g.verifyResident(rows, '10', '9999'), false);
+  assert.equal(g.verifyResident(rows, '555', '0001'), false);
+  assert.equal(g.verifyResident(rows, '10', '002'), false);
+  assert.equal(g.verifyResident(rows, '10', '00002'), false);
+  assert.equal(g.verifyResident(rows, '10', 'abcd'), false);
+});
