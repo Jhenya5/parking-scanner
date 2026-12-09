@@ -1,5 +1,5 @@
 import { loadEntries, loadFromService } from './src/store.js';
-import { ENDPOINT } from './src/endpoint.js';
+import { ENDPOINT, COUNCIL_VIA_SERVICE } from './src/endpoint.js';
 import { createFlow } from './src/flow.js';
 import { renderScreen, renderProblems } from './src/render.js';
 import { findProblems } from './src/problems.js';
@@ -13,7 +13,7 @@ const URL_KEY = 'parking.url';
 const CODE_KEY = 'parking.code';
 // With a service address the data comes from the Apps Script service and the council code is asked for;
 // without it the app still reads the shared sheet link, as before.
-const serviceMode = Boolean(ENDPOINT);
+const serviceMode = Boolean(ENDPOINT) && COUNCIL_VIA_SERVICE;
 let flow = null;
 let data = [];
 let flats = [];
