@@ -10,7 +10,7 @@ const DATA = [
   ['t', 987, 1, 79990000003, 'Я собственник', 'Т222ОР154'],
 ];
 
-function setup({ requestsSheetExists = false } = {}) {
+function setup({ requestsSheetExists = false, councilCode = 'secret-code-123' } = {}) {
   const appended = [];
   const requestsSheet = { appendRow: (row) => appended.push(row) };
   let created = null;
@@ -23,6 +23,7 @@ function setup({ requestsSheetExists = false } = {}) {
         insertSheet: (name) => { created = name; return requestsSheet; },
       }),
     },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (k === 'COUNCIL_CODE' ? councilCode : null) }) },
     CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) ?? null, put: (k, v) => cache.set(k, String(v)) , remove: (k) => cache.delete(k) }) },
     ContentService: {
       MimeType: { JSON: 'json' },
@@ -97,4 +98,28 @@ test('doGet reveals nothing about the data', () => {
   const body = g.doGet().getContent();
   assert.equal(body.includes('79990000001'), false);
   assert.equal(JSON.parse(body).ok, true);
+});
+
+test('council access with the right code returns the working columns of every apartment', () => {
+  const { call } = setup();
+  const res = call({ action: 'council', code: 'secret-code-123' });
+  assert.equal(res.ok, true);
+  assert.equal(res.records.length, 3);
+  assert.equal(res.records.some((r) => r['Номер квартиры'] === '987'), true);
+  assert.equal(Object.keys(res.records[0]).includes('Отметка времени'), false);
+});
+
+test('council access is refused for a wrong or empty code, and when no code is configured', () => {
+  const { call } = setup();
+  assert.deepEqual(call({ action: 'council', code: 'wrong' }), { ok: false, error: 'NOT_VERIFIED' });
+  assert.deepEqual(call({ action: 'council', code: '' }), { ok: false, error: 'NOT_VERIFIED' });
+  assert.deepEqual(call({ action: 'council' }), { ok: false, error: 'NOT_VERIFIED' });
+  const none = setup({ councilCode: null });
+  assert.deepEqual(none.call({ action: 'council', code: 'anything' }), { ok: false, error: 'NOT_CONFIGURED' });
+  assert.deepEqual(none.call({ action: 'council', code: '' }), { ok: false, error: 'NOT_CONFIGURED' });
+});
+
+test('a too short configured code is treated as not configured (brute force protection)', () => {
+  const { call } = setup({ councilCode: '1234' });
+  assert.deepEqual(call({ action: 'council', code: '1234' }), { ok: false, error: 'NOT_CONFIGURED' });
 });

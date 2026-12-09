@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { callApi, errorMessage } from '../resident/api.js';
+import { callApi, errorMessage } from '../src/api.js';
 
 test('callApi sends a text/plain JSON POST (no CORS preflight) and returns the parsed answer', async () => {
   let seen;

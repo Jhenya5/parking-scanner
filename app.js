@@ -1,4 +1,5 @@
-import { loadEntries } from './src/store.js';
+import { loadEntries, loadFromService } from './src/store.js';
+import { ENDPOINT } from './src/endpoint.js';
 import { createFlow } from './src/flow.js';
 import { renderScreen, renderProblems } from './src/render.js';
 import { findProblems } from './src/problems.js';
@@ -9,6 +10,10 @@ import { variants, cropRect } from './src/image.js';
 
 const $ = (id) => document.getElementById(id);
 const URL_KEY = 'parking.url';
+const CODE_KEY = 'parking.code';
+// With a service address the data comes from the Apps Script service and the council code is asked for;
+// without it the app still reads the shared sheet link, as before.
+const serviceMode = Boolean(ENDPOINT);
 let flow = null;
 let data = [];
 let flats = [];
@@ -27,21 +32,39 @@ function showScreen(screen) {
   $('result').innerHTML = screen ? renderScreen(screen) : '';
 }
 
+const credential = () => (serviceMode ? localStorage.getItem(CODE_KEY) : toDataUrl(localStorage.getItem(URL_KEY)));
+
+function prepareSetup() {
+  if (!serviceMode) return;
+  $('setup-title').textContent = 'Код доступа совета';
+  $('setup-text').textContent = 'Введите код доступа, который дал совет дома. Он сохранится только на этом телефоне.';
+  $('url-input').type = 'password';
+  $('url-input').placeholder = 'Код доступа';
+  $('change-url').textContent = 'Сменить код доступа';
+}
+
 async function loadData() {
-  const url = toDataUrl(localStorage.getItem(URL_KEY));
-  if (!url) { show('setup'); return; }
+  if (!credential()) { prepareSetup(); show('setup'); return; }
   show('scanner');
   $('status').textContent = 'Загружаю данные...';
   try {
-    const { entries, apartments, updatedAt, fromCache } = await loadEntries({ url, storage: localStorage });
+    const { entries, apartments, updatedAt, fromCache } = serviceMode
+      ? await loadFromService({ endpoint: ENDPOINT, code: credential(), storage: localStorage })
+      : await loadEntries({ url: credential(), storage: localStorage });
     flow = createFlow(entries);
     data = entries;
     flats = apartments;
     const when = new Date(updatedAt).toLocaleString('ru-RU');
     $('status').textContent = `Данные обновлены: ${when}${fromCache ? ' (из кэша, нет связи)' : ''}. Записей: ${entries.length}`;
-  } catch {
+  } catch (err) {
     flow = null;
-    $('status').textContent = 'Не удалось загрузить таблицу. Проверьте интернет и ссылку (таблица должна быть открыта «всем, у кого есть ссылка») и нажмите «Сменить ссылку на данные».';
+    const text = {
+      BAD_CODE: 'Неверный код доступа. Нажмите «Сменить код доступа» и введите код ещё раз.',
+      NOT_CONFIGURED: 'Сервис ещё не настроен: в нём не задан код доступа совета. Обратитесь к тому, кто подключал сервис.',
+    }[err?.message];
+    $('status').textContent = text ?? (serviceMode
+      ? 'Не удалось загрузить данные. Проверьте интернет и повторите.'
+      : 'Не удалось загрузить таблицу. Проверьте интернет и ссылку (таблица должна быть открыта «всем, у кого есть ссылка») и нажмите «Сменить ссылку на данные».');
   }
 }
 
@@ -122,21 +145,30 @@ $('result').addEventListener('click', (e) => {
 });
 
 $('url-save').addEventListener('click', () => {
-  const url = toDataUrl($('url-input').value);
-  if (!url.startsWith('https://')) return;
-  localStorage.setItem(URL_KEY, url);
+  if (serviceMode) {
+    const code = $('url-input').value.trim();
+    if (code.length < 8) return;
+    localStorage.setItem(CODE_KEY, code);
+    localStorage.removeItem(URL_KEY); // the shared sheet link is no longer needed
+  } else {
+    const url = toDataUrl($('url-input').value);
+    if (!url.startsWith('https://')) return;
+    localStorage.setItem(URL_KEY, url);
+  }
   localStorage.removeItem('parking.cache');
+  $('url-input').value = '';
   loadData();
   startCamera();
 });
 
 $('change-url').addEventListener('click', () => {
-  localStorage.removeItem(URL_KEY);
+  localStorage.removeItem(serviceMode ? CODE_KEY : URL_KEY);
+  prepareSetup();
   show('setup');
 });
 
 loadData();
-if (localStorage.getItem(URL_KEY)) startCamera();
+if (credential()) startCamera();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 

@@ -1,7 +1,7 @@
-const CACHE = 'parking-shell-v14';
+const CACHE = 'parking-shell-v15';
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'app.webmanifest',
-  'src/plate.js', 'src/data.js', 'src/match.js', 'src/store.js', 'src/sheeturl.js', 'src/flow.js', 'src/render.js', 'src/problems.js', 'src/ocr.js', 'src/image.js',
+  'src/plate.js', 'src/data.js', 'src/match.js', 'src/store.js', 'src/api.js', 'src/endpoint.js', 'src/sheeturl.js', 'src/flow.js', 'src/render.js', 'src/problems.js', 'src/ocr.js', 'src/image.js',
   'vendor/tesseract.esm.min.js', 'vendor/worker.min.js',
   'vendor/tesseract-core-lstm.wasm.js', 'vendor/tesseract-core-simd-lstm.wasm.js', 'vendor/eng.traineddata.gz',
   'icons/app-192.png', 'icons/app-512.png', 'icons/app-maskable-512.png', 'icons/app-apple-180.png',

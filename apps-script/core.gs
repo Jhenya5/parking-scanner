@@ -138,3 +138,23 @@ function buildReport(rows, apartment) {
 
   return { apartment: apt, entrances: entrances, rows: own.length, phones: phones, cars: cars, findings: findings };
 }
+
+// Whole table for the council app: only the working columns, under their original header names.
+function recordsFromValues(values) {
+  if (!values || !values.length) return [];
+  var header = values[0].map(function (h) { return String(h).trim(); });
+  var names = Object.keys(COLUMNS).map(function (k) { return COLUMNS[k]; });
+  var records = [];
+  for (var i = 1; i < values.length; i++) {
+    var rec = {};
+    var filled = false;
+    names.forEach(function (name) {
+      var at = header.indexOf(name);
+      var v = at < 0 || values[i][at] == null ? '' : String(values[i][at]).trim();
+      rec[name] = v;
+      if (v) filled = true;
+    });
+    if (filled) records.push(rec);
+  }
+  return records;
+}

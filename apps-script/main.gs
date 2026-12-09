@@ -1,5 +1,6 @@
 // Web app entry points. Deploy as: Execute as "Me", access "Anyone". See README.md in this folder.
-// The data sheet is never exposed: every request is checked against apartment + one of its own phones.
+// The data sheet is never exposed: residents are checked by apartment + one of its own phones,
+// the council by an access code kept in Script properties.
 
 var DATA_SHEET_GID = 1029792478;          // the form-answers tab with the gate-phone survey
 var REQUESTS_SHEET_NAME = 'Заявки';       // corrections sent by residents are collected here
@@ -7,17 +8,22 @@ var MAX_FAILURES = 5;                     // wrong attempts per apartment before
 var LOCK_SECONDS = 3600;                  // how long a failure counter lives (one hour)
 var MAX_MESSAGE_LENGTH = 500;
 var MAX_CONTACT_LENGTH = 100;
+var MIN_COUNCIL_CODE_LENGTH = 8;         // shorter codes are refused: they could be guessed
 
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function loadRows() {
+function loadValues() {
   var sheets = SpreadsheetApp.getActiveSpreadsheet().getSheets();
   for (var i = 0; i < sheets.length; i++) {
-    if (sheets[i].getSheetId() === DATA_SHEET_GID) return rowsFromValues(sheets[i].getDataRange().getValues());
+    if (sheets[i].getSheetId() === DATA_SHEET_GID) return sheets[i].getDataRange().getValues();
   }
   return [];
+}
+
+function loadRows() {
+  return rowsFromValues(loadValues());
 }
 
 function failureKey(apartment) { return 'fail:' + apartment; }
@@ -48,6 +54,14 @@ function doGet() {
   return json({ ok: true, service: 'resident-check' });
 }
 
+// The council code lives in Script properties (Project settings), never in the code or on GitHub.
+function councilAnswer(code) {
+  var expected = PropertiesService.getScriptProperties().getProperty('COUNCIL_CODE');
+  if (!expected || expected.length < MIN_COUNCIL_CODE_LENGTH) return { ok: false, error: 'NOT_CONFIGURED' };
+  if (String(code == null ? '' : code) !== expected) return { ok: false, error: 'NOT_VERIFIED' };
+  return { ok: true, records: recordsFromValues(loadValues()) };
+}
+
 function doPost(e) {
   var req;
   try {
@@ -56,6 +70,7 @@ function doPost(e) {
     return json({ ok: false, error: 'BAD_REQUEST' });
   }
   var action = req && req.action;
+  if (action === 'council') return json(councilAnswer(req.code));
   var apartment = normalizeApartment(req && req.apartment);
   if (!apartment || (action !== 'check' && action !== 'report')) return json({ ok: false, error: 'BAD_REQUEST' });
 

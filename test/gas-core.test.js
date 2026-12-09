@@ -97,3 +97,19 @@ test('buildReport for a clean apartment has no findings', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(rep.findings)), []);
   assert.equal(rep.rows, 2);
 });
+
+test('recordsFromValues returns only the five working columns with original header names', () => {
+  const values = [
+    ['Отметка времени', 'Ф.И.О.', 'Номер квартиры', 'Номер подъезда', 'Номер Вашего телефона для шлагбаума', 'Статус проживания', 'Номер машины', 'Номер лицевого счета'],
+    ['t', 'Иванов Иван', 12, 3, 79990000001, 'Я собственник', 'К777КХ154', 123456],
+    ['', '', '', '', '', '', '', ''],
+  ];
+  const records = JSON.parse(JSON.stringify(g.recordsFromValues(values)));
+  assert.deepEqual(records, [{
+    'Номер квартиры': '12',
+    'Номер подъезда': '3',
+    'Номер Вашего телефона для шлагбаума': '79990000001',
+    'Статус проживания': 'Я собственник',
+    'Номер машины': 'К777КХ154',
+  }]);
+});

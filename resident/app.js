@@ -1,5 +1,5 @@
-import { ENDPOINT } from './config.js';
-import { callApi, errorMessage } from './api.js';
+import { ENDPOINT } from '../src/endpoint.js';
+import { callApi, errorMessage } from '../src/api.js';
 import { renderReport } from './render.js';
 
 const $ = (id) => document.getElementById(id);
